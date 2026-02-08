@@ -1,0 +1,83 @@
+# =============================================================================
+# Stock AI Trading Tool - Day Trader Profile Configuration
+# =============================================================================
+# Short-term intraday focus, very frequent monitoring, quick signals
+# Suitable for: Active traders, intraday positions, quick scalping
+# =============================================================================
+
+profile_name: day-trader
+description: "Short-term intraday focus with frequent monitoring and quick signals"
+
+# =============================================================================
+# Watchlist - High volume, liquid stocks for intraday trading
+# =============================================================================
+watchlist:
+  - RELIANCE.NS      # Reliance Industries - High liquidity
+  - TCS.NS           # TCS - Consistent volume
+  - HDFCBANK.NS      # HDFC Bank - Banking bellwether
+  - INFY.NS          # Infosys - IT sector leader
+  - ICICIBANK.NS     # ICICI Bank - Active trading
+  - SBIN.NS          # SBI - High volume PSU
+  - TATAMOTORS.NS    # Tata Motors - Volatile, good for intraday
+  - TATASTEEL.NS     # Tata Steel - Metal sector proxy
+  - AXISBANK.NS      # Axis Bank - Banking sector
+  - BAJFINANCE.NS    # Bajaj Finance - NBFC leader
+
+# =============================================================================
+# Market Timing - Very fast refresh
+# =============================================================================
+market:
+  refresh_interval_market: 15       # 15 seconds for intraday
+  refresh_interval_off_market: 3600 # 1 hour when closed
+
+# =============================================================================
+# Technical Indicators - Very sensitive for quick moves
+# =============================================================================
+indicators:
+  # RSI - Short period, sensitive thresholds
+  rsi_period: 7             # Faster RSI
+  rsi_oversold: 40.0        # Earlier entry
+  rsi_overbought: 60.0      # Earlier exit
+  
+  # MACD - Faster settings
+  macd_fast: 5
+  macd_slow: 13
+  macd_signal: 3
+  
+  # Moving Averages - Short-term
+  sma_short: 9
+  sma_long: 21
+  ema_period: 5
+  
+  # Bollinger Bands - Tighter
+  bb_period: 10
+  bb_std: 1.5
+
+# =============================================================================
+# Machine Learning - Short-term predictions
+# =============================================================================
+ml:
+  lstm_lookback: 14           # 2 weeks of daily data
+  lstm_epochs: 20             # Quick training
+  lstm_batch_size: 16
+  buy_threshold_percent: 0.5  # Even small moves matter intraday
+  retrain_interval_days: 1    # Daily retraining
+
+# =============================================================================
+# Notifications - Very frequent alerts
+# =============================================================================
+notifications:
+  alert_on_buy_signal: true
+  alert_on_sell_signal: true
+  alert_on_significant_move: true
+  significant_move_percent: 1.0  # Alert on 1%+ moves
+  alert_cooldown: 300            # 5 minutes between alerts
+
+# =============================================================================
+# Risk Management - Tight stops for intraday
+# =============================================================================
+risk:
+  max_position_size_percent: 20   # Higher position for intraday
+  stop_loss_percent: 1            # Tight 1% stop loss
+  target_profit_percent: 2        # Quick 2% target
+  trailing_stop_percent: 0.5      # Very tight trailing stop

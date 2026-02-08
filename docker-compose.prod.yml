@@ -1,0 +1,42 @@
+# =============================================================================
+# Stock AI Trading Tool - Production Docker Compose Override
+# =============================================================================
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# =============================================================================
+
+version: '3.8'
+
+services:
+  stock-ai:
+    restart: always
+    
+    environment:
+      - LOG_LEVEL=WARNING
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '1'
+          memory: 2G
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 10
+        window: 120s
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "10"
+
+  ollama:
+    restart: always
+    
+    deploy:
+      resources:
+        limits:
+          memory: 16G

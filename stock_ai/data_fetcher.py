@@ -128,7 +128,7 @@ class DataFetcher:
     
     def get_realtime_quote(self, symbol: str) -> Optional[StockQuote]:
         """
-        Fetch real-time stock quote from NSE API.
+        Fetch real-time stock quote using yfinance.
         
         Args:
             symbol: Stock symbol (e.g., "RELIANCE.NS")
@@ -141,89 +141,7 @@ class DataFetcher:
             >>> quote = fetcher.get_realtime_quote("RELIANCE.NS")
             >>> print(f"Current price: {quote.price}")
         """
-        clean_symbol = self._clean_symbol(symbol)
-        url = f"{self.config.api.nse_api_base}/nse/{clean_symbol}"
-        
-        for attempt in range(self.config.api.max_retries):
-            try:
-                self.rate_limiter.wait()
-                
-                response = self.session.get(
-                    url,
-                    timeout=self.config.api.request_timeout
-                )
-                response.raise_for_status()
-                
-                data = response.json()
-                
-                # Parse NSE API response
-                # Note: API structure may vary, adjust parsing as needed
-                quote = self._parse_nse_response(symbol, data)
-                
-                if quote:
-                    logger.info(f"Fetched quote for {symbol}: ₹{quote.price}")
-                    return quote
-                    
-            except requests.exceptions.RequestException as e:
-                logger.warning(f"Attempt {attempt + 1} failed for {symbol}: {e}")
-                if attempt < self.config.api.max_retries - 1:
-                    time.sleep(self.config.api.retry_delay)
-                    
-            except (KeyError, ValueError) as e:
-                logger.error(f"Error parsing response for {symbol}: {e}")
-                break
-        
-        # Fallback to yfinance for real-time data
-        logger.info(f"Falling back to yfinance for {symbol}")
         return self._get_yfinance_quote(symbol)
-    
-    def _parse_nse_response(self, symbol: str, data: Dict) -> Optional[StockQuote]:
-        """
-        Parse NSE API response into StockQuote.
-        
-        Args:
-            symbol: Stock symbol
-            data: Raw API response data
-            
-        Returns:
-            StockQuote object or None if parsing fails
-        """
-        try:
-            # Handle different possible response structures
-            if "priceInfo" in data:
-                price_info = data["priceInfo"]
-                return StockQuote(
-                    symbol=symbol,
-                    price=float(price_info.get("lastPrice", 0)),
-                    change=float(price_info.get("change", 0)),
-                    change_percent=float(price_info.get("pChange", 0)),
-                    open=float(price_info.get("open", 0)),
-                    high=float(price_info.get("intraDayHighLow", {}).get("max", 0)),
-                    low=float(price_info.get("intraDayHighLow", {}).get("min", 0)),
-                    prev_close=float(price_info.get("previousClose", 0)),
-                    volume=int(data.get("securityWiseDP", {}).get("quantityTraded", 0)),
-                    timestamp=datetime.now()
-                )
-            elif "lastPrice" in data:
-                return StockQuote(
-                    symbol=symbol,
-                    price=float(data.get("lastPrice", 0)),
-                    change=float(data.get("change", 0)),
-                    change_percent=float(data.get("pChange", 0)),
-                    open=float(data.get("open", 0)),
-                    high=float(data.get("dayHigh", 0)),
-                    low=float(data.get("dayLow", 0)),
-                    prev_close=float(data.get("previousClose", 0)),
-                    volume=int(data.get("totalTradedVolume", 0)),
-                    timestamp=datetime.now()
-                )
-            else:
-                logger.warning(f"Unknown response structure for {symbol}")
-                return None
-                
-        except (KeyError, ValueError, TypeError) as e:
-            logger.error(f"Error parsing NSE response: {e}")
-            return None
     
     def _get_yfinance_quote(self, symbol: str) -> Optional[StockQuote]:
         """

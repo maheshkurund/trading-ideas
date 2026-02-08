@@ -1,7 +1,7 @@
 # =============================================================================
 # Stock AI Trading Tool - Docker Compose Configuration
 # =============================================================================
-# 
+#
 # Usage:
 #   Development:  docker-compose up -d
 #   Production:   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
@@ -25,41 +25,46 @@ services:
     image: stock-ai:latest
     container_name: stock-ai
     restart: unless-stopped
-    
+
     # Environment variables
     environment:
       # Configuration profile (default, conservative, aggressive, day-trader, long-term, sme-focused)
       - STOCK_AI_PROFILE=${STOCK_AI_PROFILE:-default}
-      
+
       # Ollama connection (use host network or ollama container)
       - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
-      
+
       # Notification settings (from .env file)
       - SMTP_USERNAME=${SMTP_USERNAME:-}
       - SMTP_PASSWORD=${SMTP_PASSWORD:-}
       - EMAIL_RECIPIENT=${EMAIL_RECIPIENT:-}
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
       - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
-      
+
       # Logging
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
-      
+
       # Timezone
       - TZ=Asia/Kolkata
-    
+
     # Mount volumes for persistence
     volumes:
+      # Source code (for development - comment out in production)
+      - ./stock_ai:/app/stock_ai:ro
+      - ./easy.py:/app/easy.py:ro
+      - ./main.py:/app/main.py:ro
+
       # Data persistence
       - stock-ai-data:/app/stock_ai/data
       - stock-ai-models:/app/stock_ai/models
       - stock-ai-logs:/app/logs
-      
+
       # Configuration override (optional)
       - ./configs:/app/configs:ro
-      
+
       # Custom watchlist (optional)
       # - ./my-watchlist.txt:/app/watchlist.txt:ro
-    
+
     # Resource limits
     deploy:
       resources:
@@ -69,15 +74,15 @@ services:
         reservations:
           cpus: '0.5'
           memory: 1G
-    
+
     # Network configuration
     networks:
       - stock-ai-network
-    
+
     # For accessing host's Ollama (Linux)
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    
+
     # Healthcheck
     healthcheck:
       test: ["CMD", "python", "-c", "from stock_ai.config import CONFIG; print('OK')"]
@@ -85,7 +90,7 @@ services:
       timeout: 30s
       retries: 3
       start_period: 60s
-    
+
     # Logging configuration
     logging:
       driver: "json-file"
@@ -102,7 +107,7 @@ services:
     profiles:
       - with-ollama
     restart: unless-stopped
-    
+
     # GPU support (NVIDIA)
     # Uncomment for GPU acceleration
     # deploy:
@@ -112,16 +117,16 @@ services:
     #         - driver: nvidia
     #           count: 1
     #           capabilities: [gpu]
-    
+
     volumes:
       - ollama-data:/root/.ollama
-    
+
     ports:
       - "11434:11434"
-    
+
     networks:
       - stock-ai-network
-    
+
     # Pull model on startup
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -130,7 +135,7 @@ services:
         sleep 5
         /bin/ollama pull llama3
         wait
-    
+
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
       interval: 30s

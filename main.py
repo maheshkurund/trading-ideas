@@ -28,6 +28,8 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Any
+
+import pandas as pd
 import pytz
 
 # Import all modules
@@ -292,7 +294,7 @@ class StockAIApp:
                 if not df.empty and df.iloc[-1]["date"].date() == datetime.now().date():
                     df.iloc[-1] = latest_row
                 else:
-                    df = df._append(latest_row, ignore_index=True)
+                    df = pd.concat([df, pd.DataFrame([latest_row])], ignore_index=True)
             
             # 3. Technical analysis
             analysis = analyze_stock(symbol, df)

@@ -192,10 +192,6 @@ class DatabaseConfig:
 class APIConfig:
     """API endpoints configuration."""
     
-    # NSE API (free, no key required)
-    nse_api_base: str = "https://nse-api-khaki.vercel.app"
-    nse_quote_endpoint: str = "/nse/{symbol}"
-    
     # Rate limiting
     requests_per_minute: int = 30
     request_timeout: int = 10  # seconds

@@ -5,7 +5,7 @@ A personal AI-powered stock analysis tool for Indian markets (NSE/BSE). This too
 ## ✨ Features
 
 ### Core Analysis
-- **Real-time Data**: Fetches live stock quotes from NSE API and yfinance
+- **Real-time Data**: Fetches live stock quotes using yfinance (free, no API key required)
 - **Technical Indicators**: RSI, MACD, SMA, EMA, Bollinger Bands, Golden Cross/Death Cross
 - **ML Predictions**: LSTM neural network for 1-day and 30-day price forecasts
 - **Local LLM Analysis**: Uses Ollama (Llama3) for RAG-based suggestions
@@ -17,6 +17,7 @@ A personal AI-powered stock analysis tool for Indian markets (NSE/BSE). This too
 - **💼 Portfolio Tracker**: Track holdings, calculate P&L, monitor performance
 - **🎯 Risk Management**: Position sizing, stop-loss, take-profit calculations
 - **🚀 Easy Mode**: Simple one-command interface (`python easy.py`)
+- **⏱️ Investment Horizon**: Automatic short/medium/long-term recommendation based on volatility, trend, and momentum
 
 ### Deployment
 - **Multi-channel Alerts**: Email (SMTP) and Telegram notifications
@@ -66,7 +67,7 @@ python easy.py --news RELIANCE.NS
 ```
 stock_ai/
 ├── config.py         # Configuration settings
-├── data_fetcher.py   # NSE API and yfinance data fetching
+├── data_fetcher.py   # yfinance data fetching for real-time and historical data
 ├── indicators.py     # Technical indicator calculations (RSI, MACD, etc.)
 ├── ml_model.py       # LSTM model for price predictions
 ├── llm_analyzer.py   # Ollama integration for RAG analysis
@@ -1042,7 +1043,7 @@ pip install tensorflow-cpu
 
 - **Not Financial Advice**: This tool is for educational and personal use only
 - **No Guaranteed Returns**: Past performance doesn't guarantee future results
-- **API Rate Limits**: NSE API may have rate limits during heavy usage
+- **Data Delays**: yfinance data may have slight delays (not suitable for high-frequency trading)
 - **LLM Accuracy**: Local LLM suggestions should be validated with research
 - **Market Risks**: Stock markets are inherently risky
 

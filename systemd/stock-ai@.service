@@ -1,0 +1,49 @@
+[Unit]
+Description=Stock AI Trading Tool - Personal AI-powered stock analysis
+Documentation=https://github.com/your-username/stock-ai
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+Group=%i
+
+# Working directory where the application is installed
+WorkingDirectory=/home/%i/projects/experiments/ai-learning/trading
+
+# Python executable and main script
+# Adjust the path to your Python environment if using virtualenv
+ExecStart=/usr/bin/python3 /home/%i/projects/experiments/ai-learning/trading/main.py
+
+# Restart on failure
+Restart=always
+RestartSec=60
+
+# Environment variables for notifications (optional)
+# Uncomment and set values for email/telegram notifications
+# Environment="SMTP_USERNAME=your-email@gmail.com"
+# Environment="SMTP_PASSWORD=your-app-password"
+# Environment="EMAIL_RECIPIENT=your-email@gmail.com"
+# Environment="TELEGRAM_BOT_TOKEN=your-bot-token"
+# Environment="TELEGRAM_CHAT_ID=your-chat-id"
+
+# Logging
+StandardOutput=append:/var/log/stock-ai/stdout.log
+StandardError=append:/var/log/stock-ai/stderr.log
+
+# Resource limits
+MemoryMax=2G
+CPUQuota=50%
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/%i/projects/experiments/ai-learning/trading/stock_ai/data
+ReadWritePaths=/home/%i/projects/experiments/ai-learning/trading/stock_ai/models
+ReadWritePaths=/home/%i/stock_alerts.log
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
